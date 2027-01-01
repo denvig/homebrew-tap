@@ -1,8 +1,8 @@
 class Denvig < Formula
   desc "A CLI tool to consistently manage cross-discipline projects"
   homepage "https://denvig.com"
-  url "https://registry.npmjs.org/denvig/-/denvig-0.7.9.tgz"
-  sha256 "561460a5223f6c4ea032fb6f700e412042be8f8c82d2d8c9045a3271b0dab6bb"
+  url "https://registry.npmjs.org/denvig/-/denvig-0.7.10.tgz"
+  sha256 "936d1c8d1609ff2f1d1a1399de9d112133ae7c2e4d346c88b823ccff74967e48"
   license "MIT"
 
   livecheck do
@@ -14,22 +14,28 @@ class Denvig < Formula
 
   depends_on "node"
 
-  # denvig depends on the first-party @denvig/cli and @denvig/sdk packages, which are
-  # published in the same release as denvig itself. Homebrew's npm install injects a
+  # denvig depends on the first-party @denvig/cli, @denvig/sdk and @denvig/tui packages
+  # (the last one transitively, via @denvig/cli), which are published in the
+  # same release as denvig itself. Homebrew's npm install injects a
   # --min-release-age cooldown that rejects these freshly published deps with an ETARGET
   # "no matching version ... with a date before" error. npm has no per-package cooldown
-  # exemption, so we vendor the two first-party tarballs here and install them from disk;
-  # the third-party deps (node-forge, semver, yaml, zod) still resolve from the registry
+  # exemption, so we vendor the three first-party tarballs here and install them from disk;
+  # the third-party deps (node-forge, semver, tui, yaml, zod) still resolve from the registry
   # under the normal cooldown. These must be bumped in lockstep with the denvig url above
   # (the update-formula workflow does this automatically).
   resource "denvig-cli" do
-    url "https://registry.npmjs.org/@denvig/cli/-/cli-0.7.9.tgz", using: :nounzip
-    sha256 "5ccb0d52ea298d6112102b99afb12a63eaff21177e04b4659385740328afbfd9"
+    url "https://registry.npmjs.org/@denvig/cli/-/cli-0.7.10.tgz", using: :nounzip
+    sha256 "fb2f5c9226b79259410c13b5d7f73949896e7b4f9cd848fb5bac0f55acca599f"
   end
 
   resource "denvig-sdk" do
-    url "https://registry.npmjs.org/@denvig/sdk/-/sdk-0.7.9.tgz", using: :nounzip
-    sha256 "e4a855e9d5c7ef12e5aa7107a44091b0e6b623544db22676b0b18f2bff250580"
+    url "https://registry.npmjs.org/@denvig/sdk/-/sdk-0.7.10.tgz", using: :nounzip
+    sha256 "64fa16c31f8496111baea56e0ef73790dc71a317b68eff4aee5a9badacf9b738"
+  end
+
+  resource "denvig-tui" do
+    url "https://registry.npmjs.org/@denvig/tui/-/tui-0.7.10.tgz", using: :nounzip
+    sha256 "d1fdee99e583baaa38637726384a6afda0246f36e9f478188782d384e99b1002"
   end
 
   def install
@@ -38,15 +44,18 @@ class Denvig < Formula
     vendor.mkpath
     resource("denvig-cli").stage { cp Dir["*"].first, vendor/"denvig-cli.tgz" }
     resource("denvig-sdk").stage { cp Dir["*"].first, vendor/"denvig-sdk.tgz" }
+    resource("denvig-tui").stage { cp Dir["*"].first, vendor/"denvig-tui.tgz" }
 
     # Repoint denvig's own @denvig/* dependencies at the vendored tarballs. A file: dep is
     # installed from disk and skips npm's release-age cooldown, while third-party deps
     # still resolve from the registry under it. (npm refuses an `overrides` entry for a
-    # direct dependency, so we rewrite the dependency specs directly.)
+    # direct dependency, so we rewrite the dependency specs directly.) @denvig/tui is only
+    # a dependency of @denvig/cli, so this adds it at the top level, where npm dedupes to it.
     package = buildpath/"package.json"
     pkg_json = JSON.parse(package.read)
     pkg_json["dependencies"]["@denvig/cli"] = "file:#{vendor}/denvig-cli.tgz"
     pkg_json["dependencies"]["@denvig/sdk"] = "file:#{vendor}/denvig-sdk.tgz"
+    pkg_json["dependencies"]["@denvig/tui"] = "file:#{vendor}/denvig-tui.tgz"
     package.atomic_write(JSON.pretty_generate(pkg_json))
 
     system "npm", "install", *std_npm_args
