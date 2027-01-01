@@ -1,8 +1,8 @@
 class Denvig < Formula
   desc "A CLI tool to consistently manage cross-discipline projects"
   homepage "https://denvig.com"
-  url "https://registry.npmjs.org/denvig/-/denvig-0.7.9.tgz"
-  sha256 "561460a5223f6c4ea032fb6f700e412042be8f8c82d2d8c9045a3271b0dab6bb"
+  url "https://registry.npmjs.org/denvig/-/denvig-0.7.10.tgz"
+  sha256 "936d1c8d1609ff2f1d1a1399de9d112133ae7c2e4d346c88b823ccff74967e48"
   license "MIT"
 
   livecheck do
@@ -23,13 +23,13 @@ class Denvig < Formula
   # under the normal cooldown. These must be bumped in lockstep with the denvig url above
   # (the update-formula workflow does this automatically).
   resource "denvig-cli" do
-    url "https://registry.npmjs.org/@denvig/cli/-/cli-0.7.9.tgz", using: :nounzip
-    sha256 "5ccb0d52ea298d6112102b99afb12a63eaff21177e04b4659385740328afbfd9"
+    url "https://registry.npmjs.org/@denvig/cli/-/cli-0.7.10.tgz", using: :nounzip
+    sha256 "fb2f5c9226b79259410c13b5d7f73949896e7b4f9cd848fb5bac0f55acca599f"
   end
 
   resource "denvig-sdk" do
-    url "https://registry.npmjs.org/@denvig/sdk/-/sdk-0.7.9.tgz", using: :nounzip
-    sha256 "e4a855e9d5c7ef12e5aa7107a44091b0e6b623544db22676b0b18f2bff250580"
+    url "https://registry.npmjs.org/@denvig/sdk/-/sdk-0.7.10.tgz", using: :nounzip
+    sha256 "64fa16c31f8496111baea56e0ef73790dc71a317b68eff4aee5a9badacf9b738"
   end
 
   def install
